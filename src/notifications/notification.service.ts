@@ -85,8 +85,19 @@ export class NotificationService {
       comment_id: payload.comment_id,
       message: payload.message,
     };
-    const notification = this.repo.create(data);
-    return this.repo.save(notification);
+    const notification = await this.repo.save(this.repo.create(data));
+    const [withRelations] = await this.withRelations([notification]);
+    return withRelations ?? notification;
+  }
+
+  private async withRelations(notifications: Notification[]) {
+    if (!notifications.length) return notifications;
+    const loaded = await this.repo.find({
+      where: { id: In(notifications.map((n) => n.id)) },
+      relations: ["actor", "post", "comment"],
+    });
+    const byId = new Map(loaded.map((n) => [n.id, n]));
+    return notifications.map((n) => byId.get(n.id) ?? n);
   }
 
   /** Saves notifications, skipping recipients who blocked the actor. */
@@ -124,7 +135,7 @@ export class NotificationService {
       throw error;
     }
 
-    return notifications;
+    return this.withRelations(notifications);
   }
 
   async deleteNotification(notificationId: number, userId: number) {
