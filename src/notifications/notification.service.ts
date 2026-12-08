@@ -90,11 +90,6 @@ export class NotificationService {
     return withRelations ?? notification;
   }
 
-  /**
-   * Reloads freshly saved notifications with the actor, post and comment the
-   * web bell renders, so a live (socket) notification has the same shape as
-   * one from GET /notifications.
-   */
   private async withRelations(notifications: Notification[]) {
     if (!notifications.length) return notifications;
     const loaded = await this.repo.find({
