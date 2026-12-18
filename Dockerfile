@@ -1,6 +1,6 @@
 ## Stage 1: Builder
 # Use a Node.js image for building, which includes development tools
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 # Set working directory
 WORKDIR /usr/src/app
@@ -19,7 +19,7 @@ RUN npm run build
 
 ## Stage 2: Production
 # Use a small, secure base image for the final production environment
-FROM node:20-alpine AS production
+FROM node:22-alpine AS production
 
 # Set working directory
 WORKDIR /usr/src/app
